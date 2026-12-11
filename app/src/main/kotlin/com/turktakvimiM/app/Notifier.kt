@@ -61,11 +61,18 @@ object Notifier {
             c, 1, Intent(c, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        val oneLine = text.replace("\n", " • ")
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(c, CHANNEL) else Notification.Builder(c)
         b.setSmallIcon(android.R.drawable.ic_menu_my_calendar)
             .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentText(oneLine)
+            .setStyle(
+                Notification.BigTextStyle()
+                    .setBigContentTitle(title)
+                    .bigText(text)
+            )
+            .setShowWhen(true)
+            .setWhen(System.currentTimeMillis())
             .setContentIntent(open)
             .setAutoCancel(true)
         val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
