@@ -9,6 +9,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import org.json.JSONArray
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 object Notifier {
     const val CHANNEL = "gunluk"
@@ -49,7 +52,7 @@ object Notifier {
             if (at <= now) continue
             am.setAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP, at,
-                pending(c, i, o.getString("t"), o.getString("x"))
+                pending(c, i, o.optString("t", ""), o.optString("x", ""))
             )
         }
     }
@@ -61,15 +64,18 @@ object Notifier {
             c, 1, Intent(c, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val oneLine = text.replace("\n", " • ")
+        val dateLine = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("az")).format(Date())
+        val shownTitle = if (title.isBlank()) dateLine else title
+        val fullText = if (text.isBlank()) dateLine else dateLine + "\n" + text
+        val oneLine = fullText.replace("\n", " • ")
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(c, CHANNEL) else Notification.Builder(c)
         b.setSmallIcon(android.R.drawable.ic_menu_my_calendar)
-            .setContentTitle(title)
+            .setContentTitle(shownTitle)
             .setContentText(oneLine)
             .setStyle(
                 Notification.BigTextStyle()
-                    .setBigContentTitle(title)
-                    .bigText(text)
+                    .setBigContentTitle(shownTitle)
+                    .bigText(fullText)
             )
             .setShowWhen(true)
             .setWhen(System.currentTimeMillis())
